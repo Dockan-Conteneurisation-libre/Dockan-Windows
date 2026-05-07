@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dockan Windows</title>
+  <meta name="description" content="Dockan Windows native port documentation: HCS, HNS, PowerShell install, Windows packages, and validation.">
+  <link rel="icon" type="image/svg+xml" href="./dockan-logo.svg">
+  <style>
+    :root { color-scheme: light; --bg:#f6f7f4; --panel:#fff; --ink:#17201b; --muted:#56635c; --line:#dfe5df; --green:#176b48; --code:#eef2ee; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height:1.6; }
+    a { color:var(--green); text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    header, footer { background:#fff; border-color:var(--line); }
+    header { border-bottom:1px solid var(--line); }
+    footer { border-top:1px solid var(--line); color:var(--muted); }
+    .wrap { max-width:960px; margin:0 auto; padding:24px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .brand { display:flex; align-items:center; gap:12px; color:var(--ink); font-weight:800; }
+    .brand img { width:40px; height:40px; }
+    nav { display:flex; gap:16px; flex-wrap:wrap; }
+    main { max-width:960px; margin:0 auto; padding:44px 24px; }
+    h1 { margin:0 0 12px; font-size:clamp(2rem, 5vw, 3.4rem); line-height:1; letter-spacing:0; }
+    h2 { margin:34px 0 12px; color:#0e4932; }
+    .lead { color:var(--muted); font-size:1.12rem; max-width:760px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; margin:20px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:18px; }
+    code { background:var(--code); border-radius:6px; padding:2px 6px; }
+    pre { overflow:auto; background:#101812; color:#eaf6ef; border-radius:8px; padding:16px; }
+    pre code { background:transparent; padding:0; }
+  </style>
+</head>
+<body>
+  <header><div class="wrap topbar"><a class="brand" href="./index.html"><img src="./dockan-logo.svg" alt=""><span>Dockan Windows</span></a><nav><a href="./index.html">Home</a><a href="./developer.html">Developer</a><a href="./production.html">Production</a><a href="./languages.html">Apps</a><a href="./faq.html">FAQ</a></nav></div></header>
+  <main>
+    <h1>Dockan Windows</h1>
+    <p class="lead">Native Windows port of Dockan using HCS for containers, HNS for networking, mapped directories for volumes, scheduled tasks for autostart, and PowerShell release installation.</p>
+    <div class="grid">
+      <div class="card"><h2>Install</h2><pre><code>irm https://raw.githubusercontent.com/Dockan-Conteneurisation-libre/Dockan-Windows/main/scripts/install.ps1 | iex</code></pre><p>Default path: <code>%LOCALAPPDATA%\Dockan\bin\dockan.exe</code>.</p></div>
+      <div class="card"><h2>Requirements</h2><p>Windows Containers enabled, <code>vmcompute</code> and <code>hns</code> running, elevated PowerShell for runtime and network operations.</p></div>
+      <div class="card"><h2>Not Supported Yet</h2><p>Dockan Panel, Linux rootfs images as native Windows containers, Linux package-manager flows, and systemd units.</p></div>
+    </div>
+    <h2>Validate On Windows</h2>
+    <pre><code>dockan version
+dockan doctor
+dockan network create appnet --driver nat
+dockan run -d --name web --network appnet -p 8080:80 myapp:windows
+dockan exec web cmd.exe /C echo ok
+dockan stop web
+dockan rm web</code></pre>
+  </main>
+  <footer><div class="wrap">Dockan Windows - AGPL-3.0-or-later</div></footer>
+</body>
+</html>
