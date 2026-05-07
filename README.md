@@ -141,6 +141,52 @@ windows.hvPartition=false
 If `windows.layers` is missing, Dockan refuses to start the image because HCS
 cannot boot a Linux-style rootfs as a native Windows container.
 
+## Compose On Windows
+
+Create a `dockan.yml` with Windows paths, a Windows command, and a native
+Windows image:
+
+```yaml
+name: myapp
+
+services:
+  web:
+    image: myapp:windows
+    command: cmd.exe /S /C C:\app\start.cmd
+    ports:
+      - 8080:80
+    volumes:
+      - data:C:\app\data
+    network: appnet
+    restart: always
+
+networks:
+  - appnet
+
+volumes:
+  - data
+```
+
+Run it from an elevated PowerShell:
+
+```powershell
+dockan network create appnet --driver nat
+dockan compose up -f .\dockan.yml
+```
+
+Check and stop it:
+
+```powershell
+dockan ps -a
+dockan logs web
+dockan exec web cmd.exe /C echo ok
+dockan compose down -f .\dockan.yml
+```
+
+`image: myapp:windows` must be a real Windows image with HCS metadata such as
+`windows.layers`. A Linux rootfs or Linux image cannot run as a native Windows
+container.
+
 ## Validation Checklist
 
 Run these checks on a real Windows host:

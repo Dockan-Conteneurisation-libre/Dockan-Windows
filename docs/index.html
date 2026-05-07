@@ -41,6 +41,30 @@
       <div class="card"><h2>Requirements</h2><p>Windows Containers enabled, <code>vmcompute</code> and <code>hns</code> running, elevated PowerShell for runtime and network operations.</p></div>
       <div class="card"><h2>Not Supported Yet</h2><p>Dockan Panel, Linux rootfs images as native Windows containers, Linux package-manager flows, and systemd units.</p></div>
     </div>
+    <h2>Compose On Windows</h2>
+    <p>Create <code>dockan.yml</code> with a native Windows image, Windows command, Windows volume path, and HNS network.</p>
+    <pre><code>name: myapp
+
+services:
+  web:
+    image: myapp:windows
+    command: cmd.exe /S /C C:\app\start.cmd
+    ports:
+      - 8080:80
+    volumes:
+      - data:C:\app\data
+    network: appnet
+    restart: always
+
+networks:
+  - appnet
+
+volumes:
+  - data</code></pre>
+    <pre><code>dockan network create appnet --driver nat
+dockan compose up -f .\dockan.yml
+dockan compose down -f .\dockan.yml</code></pre>
+    <p><code>image: myapp:windows</code> must be a real Windows image with HCS metadata such as <code>windows.layers</code>. Linux rootfs images are not supported.</p>
     <h2>Validate On Windows</h2>
     <pre><code>dockan version
 dockan doctor

@@ -62,6 +62,48 @@ windows.workdir=C:\app
 windows.hvPartition=false
 ```
 
+## Compose On Windows
+
+Create `dockan.yml` with a Windows image, Windows command, Windows volume path,
+and HNS network:
+
+```yaml
+name: myapp
+
+services:
+  web:
+    image: myapp:windows
+    command: cmd.exe /S /C C:\app\start.cmd
+    ports:
+      - 8080:80
+    volumes:
+      - data:C:\app\data
+    network: appnet
+    restart: always
+
+networks:
+  - appnet
+
+volumes:
+  - data
+```
+
+Run from elevated PowerShell:
+
+```powershell
+dockan network create appnet --driver nat
+dockan compose up -f .\dockan.yml
+```
+
+Stop:
+
+```powershell
+dockan compose down -f .\dockan.yml
+```
+
+The image must be a native Windows image with `windows.layers`; Linux rootfs
+images are not supported.
+
 ## Validation
 
 ```powershell
