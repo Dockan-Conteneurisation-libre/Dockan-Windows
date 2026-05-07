@@ -1,4 +1,12 @@
-# Dockan Windows
+<p align="center">
+  <img src="docs/dockan-logo-large.svg" alt="Dockan logo" width="140">
+</p>
+
+<h1 align="center">Dockan Windows</h1>
+
+<p align="center">
+  Native Windows port of Dockan.
+</p>
 
 Dockan Windows is the native Windows port of Dockan.
 
