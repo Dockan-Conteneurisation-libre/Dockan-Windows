@@ -281,10 +281,17 @@ func prepareVolumeTarget(target string, fileTarget bool) error {
 }
 
 func cleanVolumeTarget(target string) (string, error) {
+	target = strings.TrimSpace(target)
 	if target == "" {
 		return "", fmt.Errorf("cible volume vide")
 	}
-	clean := filepath.Clean(strings.TrimPrefix(filepath.FromSlash(target), string(filepath.Separator)))
+	if strings.HasPrefix(target, `\\`) || strings.HasPrefix(target, `//`) {
+		return "", fmt.Errorf("cible volume invalide: %s", target)
+	}
+	if len(target) >= 2 && target[1] == ':' {
+		target = target[2:]
+	}
+	clean := filepath.Clean(strings.TrimLeft(filepath.FromSlash(target), `/\`))
 	if clean == "." || strings.HasPrefix(clean, "..") || filepath.IsAbs(clean) {
 		return "", fmt.Errorf("cible volume invalide: %s", target)
 	}
@@ -322,7 +329,7 @@ func imageVolumeSpecs(meta map[string]string) []string {
 }
 
 func parseVolumeSpec(spec string) (string, string, error) {
-	parts := strings.Split(spec, ":")
+	parts := splitWindowsVolumeSpec(spec)
 	switch len(parts) {
 	case 1:
 		return "", strings.TrimSpace(parts[0]), nil
@@ -357,11 +364,40 @@ func resolveVolumeBind(imagePath, spec string, runtime bool) (VolumeBind, error)
 }
 
 func volumeSpecMode(spec string) string {
-	parts := strings.Split(spec, ":")
+	parts := splitWindowsVolumeSpec(spec)
 	if len(parts) == 3 {
 		return strings.TrimSpace(parts[2])
 	}
 	return ""
+}
+
+func splitWindowsVolumeSpec(spec string) []string {
+	var parts []string
+	start := 0
+	for i := 0; i < len(spec); i++ {
+		if spec[i] != ':' || isWindowsDriveColon(spec, i) {
+			continue
+		}
+		parts = append(parts, spec[start:i])
+		start = i + 1
+	}
+	parts = append(parts, spec[start:])
+	return parts
+}
+
+func isWindowsDriveColon(value string, index int) bool {
+	if index <= 0 || index+1 >= len(value) {
+		return false
+	}
+	prev := value[index-1]
+	next := value[index+1]
+	if !((prev >= 'a' && prev <= 'z') || (prev >= 'A' && prev <= 'Z')) {
+		return false
+	}
+	if next != '\\' && next != '/' {
+		return false
+	}
+	return index == 1 || value[index-2] == ':'
 }
 
 func isHostVolumeSource(source string) bool {

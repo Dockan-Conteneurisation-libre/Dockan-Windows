@@ -280,6 +280,24 @@ dockan service disable --name myapp
 dockan service uninstall --name myapp
 ```
 
+## Small Windows Test App
+
+A ready-to-run Compose example is available in:
+
+```text
+examples\windows-powershell-web
+```
+
+It runs a tiny PowerShell HTTP server in a native Windows container and checks
+HCS startup, HNS networking, published ports, and read-only bind mounts.
+
+```powershell
+cd .\examples\windows-powershell-web
+dockan compose up -f .\dockan.yml
+Invoke-RestMethod http://127.0.0.1:8080/
+dockan compose down -f .\dockan.yml
+```
+
 ## Backend Differences
 
 | Area | Linux Dockan | Dockan Windows |

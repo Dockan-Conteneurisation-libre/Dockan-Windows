@@ -1,0 +1,20 @@
+name: dockan-win-test
+
+services:
+  web:
+    image: servercore:ltsc2022
+    command: powershell.exe -NoLogo -ExecutionPolicy Bypass -File C:\app\server.ps1
+    ports:
+      - 8080:8080
+    env:
+      - PORT=8080
+    volumes:
+      - ./app:C:\app:ro
+    network: dockan-test
+    restart: always
+    memory: 512m
+    cpus: 1
+
+networks:
+  - dockan-test
+
