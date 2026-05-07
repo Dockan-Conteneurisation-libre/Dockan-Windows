@@ -86,12 +86,65 @@ Default user install path:
 %LOCALAPPDATA%\Dockan\bin\dockan.exe
 ```
 
+Use Dockan immediately in the current PowerShell session:
+
+```powershell
+$env:PATH = "$env:LOCALAPPDATA\Dockan\bin;$env:PATH"
+dockan version
+dockan doctor
+```
+
+Or run it with the full path:
+
+```powershell
+& "$env:LOCALAPPDATA\Dockan\bin\dockan.exe" doctor
+```
+
+Add Dockan permanently to the user `PATH`:
+
+```powershell
+$dockanBin = "$env:LOCALAPPDATA\Dockan\bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($userPath -notlike "*$dockanBin*") {
+  [Environment]::SetEnvironmentVariable("Path", "$dockanBin;$userPath", "User")
+}
+```
+
+Close and reopen PowerShell after changing the permanent `PATH`.
+
 Check the machine:
 
 ```powershell
 dockan version
 dockan doctor
 dockan ps -a --scope all
+```
+
+If `dockan doctor` reports `vmcompute` or `hns` as absent or stopped, enable
+Windows Containers from an elevated PowerShell, then reboot:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V,Containers -All
+Restart-Computer
+```
+
+After reboot:
+
+```powershell
+Start-Service vmcompute
+Start-Service hns
+dockan doctor
+```
+
+Expected doctor result for runtime work:
+
+```text
+Dockan Windows doctor
+  hôte Windows:     ok
+  administrateur:   ok
+  vmcompute:        ok
+  hns:              ok
+  isolation auto:   windows-hcs
 ```
 
 ## Build

@@ -19,6 +19,29 @@
     <p>No. Dockan Panel is not supported in the Windows port yet.</p>
     <h2>How do I install it?</h2>
     <pre><code>irm https://raw.githubusercontent.com/Dockan-Conteneurisation-libre/Dockan-Windows/main/scripts/install.ps1 | iex</code></pre>
+    <p>Default path: <code>%LOCALAPPDATA%\Dockan\bin\dockan.exe</code>.</p>
+    <h2>PowerShell says dockan is not recognized. What should I do?</h2>
+    <p>Use Dockan immediately in the current PowerShell session by adding the install directory to <code>PATH</code>.</p>
+    <pre><code>$env:PATH = "$env:LOCALAPPDATA\Dockan\bin;$env:PATH"
+dockan doctor</code></pre>
+    <p>Or run the executable with its full path.</p>
+    <pre><code>& "$env:LOCALAPPDATA\Dockan\bin\dockan.exe" doctor</code></pre>
+    <p>To make the user <code>PATH</code> permanent, run:</p>
+    <pre><code>$dockanBin = "$env:LOCALAPPDATA\Dockan\bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($userPath -notlike "*$dockanBin*") {
+  [Environment]::SetEnvironmentVariable("Path", "$dockanBin;$userPath", "User")
+}</code></pre>
+    <p>Close and reopen PowerShell after changing the permanent <code>PATH</code>.</p>
+    <h2>dockan doctor says vmcompute or hns is absent or stopped. What should I do?</h2>
+    <p>Enable Windows Containers from an elevated PowerShell, then reboot.</p>
+    <pre><code>Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V,Containers -All
+Restart-Computer</code></pre>
+    <p>After reboot:</p>
+    <pre><code>Start-Service vmcompute
+Start-Service hns
+dockan doctor</code></pre>
+    <p>The runtime-ready result should show <code>vmcompute: ok</code>, <code>hns: ok</code>, and <code>isolation auto: windows-hcs</code>.</p>
     <h2>How are services handled?</h2>
     <p>Dockan Windows uses Windows scheduled tasks for autostart.</p>
   </main>

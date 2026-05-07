@@ -38,9 +38,20 @@
     <p class="lead">Native Windows port of Dockan using HCS for containers, HNS for networking, mapped directories for volumes, scheduled tasks for autostart, and PowerShell release installation.</p>
     <div class="grid">
       <div class="card"><h2>Install</h2><pre><code>irm https://raw.githubusercontent.com/Dockan-Conteneurisation-libre/Dockan-Windows/main/scripts/install.ps1 | iex</code></pre><p>Default path: <code>%LOCALAPPDATA%\Dockan\bin\dockan.exe</code>.</p></div>
+      <div class="card"><h2>PowerShell PATH</h2><pre><code>$env:PATH = "$env:LOCALAPPDATA\Dockan\bin;$env:PATH"
+dockan doctor</code></pre><p>For a permanent user PATH, add <code>%LOCALAPPDATA%\Dockan\bin</code> and reopen PowerShell.</p></div>
       <div class="card"><h2>Requirements</h2><p>Windows Containers enabled, <code>vmcompute</code> and <code>hns</code> running, elevated PowerShell for runtime and network operations.</p></div>
       <div class="card"><h2>Not Supported Yet</h2><p>Dockan Panel, Linux rootfs images as native Windows containers, Linux package-manager flows, and systemd units.</p></div>
     </div>
+    <h2>Enable Windows Containers</h2>
+    <p>If <code>dockan doctor</code> reports <code>vmcompute</code> or <code>hns</code> as absent or stopped, run this from an elevated PowerShell and reboot.</p>
+    <pre><code>Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V,Containers -All
+Restart-Computer</code></pre>
+    <p>After reboot:</p>
+    <pre><code>Start-Service vmcompute
+Start-Service hns
+dockan doctor</code></pre>
+    <p>Expected result: <code>vmcompute: ok</code>, <code>hns: ok</code>, and <code>isolation auto: windows-hcs</code>.</p>
     <h2>Compose On Windows</h2>
     <p>Create <code>dockan.yml</code> with a native Windows image, Windows command, Windows volume path, and HNS network.</p>
     <pre><code>name: myapp

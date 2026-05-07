@@ -36,6 +36,62 @@ The default install path is:
 %LOCALAPPDATA%\Dockan\bin\dockan.exe
 ```
 
+## PowerShell says `dockan` is not recognized. What should I do?
+
+The installer places `dockan.exe` in the user install directory. Use it
+immediately in the current PowerShell session with:
+
+```powershell
+$env:PATH = "$env:LOCALAPPDATA\Dockan\bin;$env:PATH"
+dockan doctor
+```
+
+You can also run it with the full path:
+
+```powershell
+& "$env:LOCALAPPDATA\Dockan\bin\dockan.exe" doctor
+```
+
+To make the `PATH` change permanent for your Windows user:
+
+```powershell
+$dockanBin = "$env:LOCALAPPDATA\Dockan\bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($userPath -notlike "*$dockanBin*") {
+  [Environment]::SetEnvironmentVariable("Path", "$dockanBin;$userPath", "User")
+}
+```
+
+Close and reopen PowerShell after changing the permanent `PATH`.
+
+## `dockan doctor` says `vmcompute` or `hns` is absent or stopped. What should I do?
+
+Enable Windows Containers from an elevated PowerShell, then reboot:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V,Containers -All
+Restart-Computer
+```
+
+After reboot:
+
+```powershell
+Start-Service vmcompute
+Start-Service hns
+dockan doctor
+```
+
+The runtime-ready result should show:
+
+```text
+Dockan Windows doctor
+  hôte Windows:     ok
+  administrateur:   ok
+  vmcompute:        ok
+  hns:              ok
+  isolation auto:   windows-hcs
+```
+
 ## How are networks handled?
 
 Dockan Windows uses HNS networks and HNS endpoints. Published ports are mapped
