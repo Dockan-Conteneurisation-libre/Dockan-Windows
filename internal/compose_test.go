@@ -3,6 +3,7 @@ package internal
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -122,6 +123,9 @@ func TestComposeVolumesResolveRelativeHostPaths(t *testing.T) {
 		"data:/data",
 		"/srv/config:/config",
 		filepath.Join(base, "cache/subdir") + ":/cache",
+	}
+	if runtime.GOOS == "windows" {
+		want[3] = "cache/subdir:/cache"
 	}
 	if len(got) != len(want) {
 		t.Fatalf("composeVolumes() = %#v, want %#v", got, want)

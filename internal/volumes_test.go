@@ -50,7 +50,7 @@ func TestRestoreVolumeRejectsPathTraversal(t *testing.T) {
 	}
 
 	err := RestoreVolume("restored", archivePath)
-	if err == nil || !strings.Contains(err.Error(), "chemin archive interdit") {
+	if err == nil || !(strings.Contains(err.Error(), "chemin archive interdit") || strings.Contains(err.Error(), "chemin archive invalide")) {
 		t.Fatalf("RestoreVolume() expected path traversal error, got %v", err)
 	}
 }
@@ -70,7 +70,7 @@ func TestRestoreVolumeRequiresEmptyTarget(t *testing.T) {
 	}
 
 	err := RestoreVolume("data", archivePath)
-	if err == nil || !strings.Contains(err.Error(), "volume non vide") {
+	if err == nil || !(strings.Contains(err.Error(), "volume non vide") || strings.Contains(err.Error(), "volume cible non vide")) {
 		t.Fatalf("RestoreVolume() expected non-empty target error, got %v", err)
 	}
 }

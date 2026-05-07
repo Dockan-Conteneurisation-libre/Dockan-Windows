@@ -218,8 +218,12 @@ func LoadContainersFromRoot(root string) ([]Container, error) {
 		if status == "" {
 			status = "created"
 		}
+		name := meta["name"]
+		if name == "" {
+			name = entry.Name()
+		}
 		containers = append(containers, Container{
-			Name:    meta["name"],
+			Name:    name,
 			Image:   meta["image"],
 			Path:    path,
 			PID:     pid,
