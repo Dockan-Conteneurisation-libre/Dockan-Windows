@@ -1,4 +1,4 @@
-name: Release
+name: Windows Release
 
 on:
   push:
@@ -16,6 +16,7 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  PLATFORMS: windows/amd64 windows/arm64
 
 jobs:
   release:
@@ -24,21 +25,68 @@ jobs:
       RELEASE_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
           cache: false
 
+      - name: Validate release tag
+        shell: bash
+        run: |
+          case "${RELEASE_VERSION}" in
+            v*) ;;
+            *)
+              echo "::error::Release version must start with v, for example v0.1.0"
+              exit 1
+              ;;
+          esac
+
       - name: Test
         run: make test
 
-      - name: Build packages
+      - name: Build Windows packages
         run: make packages VERSION="${RELEASE_VERSION}"
+
+      - name: Verify release assets
+        shell: bash
+        run: |
+          set -eu
+          test -s "dist/packages/dockan-windows-amd64.exe"
+          test -s "dist/packages/dockan-windows-amd64.zip"
+          test -s "dist/packages/dockan-windows-arm64.exe"
+          test -s "dist/packages/dockan-windows-arm64.zip"
+          test -s "dist/packages/SHA256SUMS"
+          ls -lah dist/packages
+
+      - name: Create tag for manual release
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_VERSION}" >/dev/null 2>&1; then
+            echo "Tag ${RELEASE_VERSION} already exists on origin."
+          else
+            git tag -a "${RELEASE_VERSION}" -m "Dockan Windows ${RELEASE_VERSION}"
+            git push origin "refs/tags/${RELEASE_VERSION}"
+          fi
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dockan-windows-release-${{ env.RELEASE_VERSION }}
+          path: dist/packages/
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_VERSION }}
+          name: Dockan Windows ${{ env.RELEASE_VERSION }}
           files: dist/packages/*
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          make_latest: true
+          overwrite_files: true
