@@ -1,7 +1,7 @@
 param(
   [string]$Repo = "Dockan-Conteneurisation-libre/Dockan-Windows",
   [string]$Version = "latest",
-  [string]$Prefix = "$env:LOCALAPPDATA\Dockan",
+  [string]$Prefix = "",
   [string]$Arch = "auto",
   [ValidateSet("auto", "release", "source")]
   [string]$InstallSource = "auto",
@@ -16,7 +16,14 @@ if ($env:REPO -and $Repo -eq "Dockan-Conteneurisation-libre/Dockan-Windows") {
 if ($env:VERSION -and $Version -eq "latest") {
   $Version = $env:VERSION
 }
-if ($env:PREFIX -and $Prefix -eq "$env:LOCALAPPDATA\Dockan") {
+if ([string]::IsNullOrWhiteSpace($Prefix)) {
+  if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+    $Prefix = Join-Path $env:USERPROFILE "AppData\Local\Dockan"
+  } else {
+    $Prefix = Join-Path $env:LOCALAPPDATA "Dockan"
+  }
+}
+if ($env:PREFIX) {
   $Prefix = $env:PREFIX
 }
 if ($env:ARCH -and $Arch -eq "auto") {
@@ -44,10 +51,17 @@ function Get-DockanArch {
     return $Arch
   }
 
-  $machine = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLowerInvariant()
+  $machine = [string]$env:PROCESSOR_ARCHITEW6432
+  if ([string]::IsNullOrWhiteSpace($machine)) {
+    $machine = [string]$env:PROCESSOR_ARCHITECTURE
+  }
+  $machine = $machine.ToLowerInvariant()
   switch ($machine) {
+    "amd64" { return "amd64" }
     "x64" { return "amd64" }
+    "x86_64" { return "amd64" }
     "arm64" { return "arm64" }
+    "aarch64" { return "arm64" }
     default { Fail "architecture non supportee: $machine" }
   }
 }
@@ -69,9 +83,15 @@ function Download-File {
   )
 
   try {
+    if ([Net.ServicePointManager]::SecurityProtocol -band [Net.SecurityProtocolType]::Tls12) {
+      # TLS 1.2 already enabled.
+    } else {
+      [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    }
     Invoke-WebRequest -Uri $Url -OutFile $OutFile -UseBasicParsing
     return $true
   } catch {
+    Write-Verbose $_.Exception.Message
     return $false
   }
 }
