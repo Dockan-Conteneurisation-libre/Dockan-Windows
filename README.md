@@ -1,3 +1,13 @@
+# [ARCHIVÉ / ARCHIVED] Arrêt définitif de Dockan-Windows
+
+> **Décision officielle :**
+>
+> « Nous arrêtons la version Windows parce que c'est un tracker de Microsoft capitaliste et nous maintenons plus ce support. »
+>
+> Comme nous sommes contre cela, nous refusons de continuer le développement de la version Windows. Ce dépôt est archivé définitivement. Utilisez Dockan sous GNU/Linux.
+
+---
+
 <p align="center">
   <img src="docs/dockan-logo-large.svg" alt="Dockan logo" width="140">
 </p>
