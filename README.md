@@ -1,10 +1,10 @@
-# [ARCHIVÉ / ARCHIVED] Arrêt définitif de Dockan-Windows
+# [ARCHIVED] End of Dockan-Windows
 
-> **Décision officielle :**
+> **Official Decision:**
 >
-> « Nous arrêtons la version Windows parce que c'est un tracker de Microsoft capitaliste et nous maintenons plus ce support. »
+> "We are discontinuing the Windows version because it is a capitalist Microsoft tracker, and we no longer maintain this support."
 >
-> Comme nous sommes contre cela, nous refusons de continuer le développement de la version Windows. Ce dépôt est archivé définitivement. Utilisez Dockan sous GNU/Linux.
+> Because we stand against this, we refuse to continue developing the Windows version. This repository is permanently archived. Use Dockan on GNU/Linux instead.
 
 ---
 
